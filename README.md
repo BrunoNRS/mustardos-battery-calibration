@@ -58,3 +58,7 @@ To save a picture of every screen, run `tests/test_gui.py pictures DIR`.
 ## Credits
 
 Based on djparentx's [R36S Battery Calibration Tool](https://github.com/djparentx/R36S-Battery-Calibration-Tool) (MIT, see `app/LICENSE-djparentx.txt`).
+
+## License
+
+MIT, see `LICENSE`.
