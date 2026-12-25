@@ -1,0 +1,27 @@
+#!/bin/bash
+# % da bateria pela tensão no MustardOS . Uso no README.
+#   bin/bcal install [--force]   serviço + app em Applications
+#   bin/bcal uninstall           remove os dois, volta a % original
+#   bin/bcal on | off | status
+#   bin/bcal record start | stop
+#   bin/bcal sessions | average | export
+#   bin/bcal review FONTE | apply FONTE [--force]
+#            FONTE: average, custom ou session-....csv
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+muos="$ROOT/bin/muos" src="$ROOT"
+app="/mnt/mmc/MUOS/application/Battery Calibration"
+ctl="sh '$app/service/ctl.sh'"
+run() { timeout 90 "$muos" "$1"; }
+case "${1:-}" in
+  install)
+    # tar, porque o scp do bin/muos não aceita espaço no caminho remoto
+    tar -C "$src/app" -c . | run "mkdir -p '$app/service' && tar -C '$app' -xo"
+    tar -C "$src" -c bcal.py supervise.sh ctl.sh config | run "tar -C '$app/service' -xo"
+    # 17: sem curva ainda; o app já está lá para gravar uma
+    run "$ctl $*" || [ $? = 17 ] ;;
+  uninstall)
+    run "$ctl uninstall && rm -rf '$app' && sync" ;;
+  on|off|status|info|record|sessions|average|export|review|apply|stock-curve) run "$ctl $*" ;;
+  *) sed -n '2,10p' "$0" >&2; exit 2 ;;
+esac

@@ -1,0 +1,26 @@
+#!/bin/bash
+# SSH/SCP no muOS com senha (muOS não persiste authorized_keys).
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+. "$ROOT/config.env"
+H="${MUOS_HOST:-192.168.1.63}"; U="${MUOS_USER:-root}"
+export SSHPASS="${MUOS_PASS:-root}"
+OPTS=(-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR
+      -o ConnectTimeout=5 -o PreferredAuthentications=password,keyboard-interactive -o PubkeyAuthentication=no)
+
+case "${1:-}" in
+  -h|--help|help)
+    cat <<U
+uso: muos                      shell interativo (root@$H)
+     muos <cmd...>             executa comando remoto
+     muos push <local> <remoto>   copia para o aparelho
+     muos pull <remoto> <local>   copia do aparelho
+     muos ping                 testa acesso
+U
+    ;;
+  push) shift; exec sshpass -e scp -O -r "${OPTS[@]}" "$1" "$U@$H:$2" ;;
+  pull) shift; exec sshpass -e scp -O -r "${OPTS[@]}" "$U@$H:$1" "$2" ;;
+  ping) sshpass -e ssh "${OPTS[@]}" "$U@$H" true && echo "muOS online ($U@$H)" || { echo "muOS inacessível ($U@$H)"; exit 1; } ;;
+  "") exec sshpass -e ssh -t "${OPTS[@]}" "$U@$H" ;;
+  *) exec sshpass -e ssh "${OPTS[@]}" "$U@$H" "$@" ;;
+esac

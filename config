@@ -1,0 +1,21 @@
+# battery-cal settings (KEY=number). A missing or invalid value uses the default.
+
+# Internal resistance used to correct the voltage for load, in mOhm.
+# 200 is the MustardOS port's own figure; some consoles measure higher (~420).
+# A low value only makes the % lower under load (it warns earlier).
+RES_MOHM=200
+
+# Current the curve is assumed to have been recorded at, in mA.
+# ASSUMPTION, for curves that did not record it: 400 is between ~290 mA idle
+# and ~520 mA in use, measured on one console.
+# Higher = lower %. A curve made by "record" is already shifted to this value.
+REF_MA=400
+
+# How fast the % follows a falling voltage, seconds.
+TAU_FALL=15
+
+# Fastest rise while charging, points per minute.
+RISE_PER_MIN=1
+
+# Seconds between readings (2-10).
+INTERVAL=5

@@ -1,0 +1,89 @@
+# Everything on; each exception says why.
+#   ruff check            lint
+#   ruff check --fix      apply the safe fixes
+#   ruff format           format
+
+required-version = ">=0.17"  # rules by name, not by code
+# The console's Python runs this code, not the PC's: never raise this above it.
+target-version = "py312"
+line-length = 100
+preview = true
+
+[lint]
+select = ["ALL"]  # with preview: new rules arrive on every ruff upgrade
+ignore = [
+    # Pairs that contradict each other: one side has to go.
+    "incorrect-blank-line-before-class-docstring",
+    "multiline-docstring-summary-on-first-line",  # really "on the second line"
+    # The formatter owns these.
+    "avoidable-escaped-quote",
+    "bad-quotes-docstring",
+    "bad-quotes-inline-string",
+    "bad-quotes-multiline-string",
+    "docstring-tab-indentation",
+    "indentation-with-invalid-multiple",
+    "indentation-with-invalid-multiple-comment",
+    "missing-trailing-comma",
+    "over-indented",
+    "single-line-implicit-string-concatenation",
+    "tab-indentation",
+    "unconventional-docstring-quotes",
+    "unnecessary-escaped-quote",
+    # Do not fit standalone scripts.
+    "implicit-namespace-package",  # no packages here
+    "missing-copyright-notice",    # the licence has its own file
+    "print",                       # the program's output
+]
+
+[lint.mccabe]
+max-complexity = 8
+
+[lint.pylint]
+max-args = 5
+max-positional-args = 4
+max-branches = 10
+max-locals = 12
+max-nested-blocks = 3
+max-public-methods = 15
+max-returns = 4
+max-statements = 35
+max-bool-expr = 3
+
+[lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[lint.flake8-type-checking]
+strict = true
+
+[lint.pycodestyle]
+max-doc-length = 88
+
+[lint.pydocstyle]
+convention = "pep257"
+
+[lint.pydoclint]
+ignore-one-line-docstrings = true
+
+[lint.per-file-ignores]
+"tests/*.py" = [
+    # unittest, not pytest.
+    "assert",
+    "pytest-unittest-assertion",
+    "pytest-unittest-raises-assertion",
+    # Runs bcal.py and a stand-in ctl.sh.
+    "start-process-with-partial-path",
+    "subprocess-without-shell-equals-true",
+    "suspicious-subprocess-import",
+    # Test names and expected values speak for themselves.
+    "magic-value-comparison",
+    "undocumented-public-class",
+    "undocumented-public-function",
+    "undocumented-public-method",
+    # May look inside; random is not cryptography here.
+    "private-member-access",
+    "suspicious-non-cryptographic-random-usage",
+]
+
+[format]
+docstring-code-format = true
+line-ending = "lf"
